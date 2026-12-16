@@ -111,6 +111,8 @@ def test_fractional_quantity_rejected_before_broker_calls():
     with pytest.raises(RuntimeError, match="whole-share"):
         submit_paper_bracket(
             trading=SimpleNamespace(_goldbot_paper_verified=True), settings=settings(),
-            plan=plan(), signal_bar_time="2026-01-01T10:00:00Z",
+            plan=SimpleNamespace(quantity=0.25, notional_usd=18.75, risk_usd=0.50,
+                                 entry=75.0, stop=73.0, target=79.0),
+            signal_bar_time="2026-01-01T10:00:00Z",
             capital_usd=100, risk_budget_usd=1,
         )
