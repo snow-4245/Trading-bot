@@ -105,3 +105,12 @@ def test_valid_plan_submits_bracket_to_verified_paper_client():
     assert trading.submitted.order_class.value == "bracket"
     assert trading.submitted.take_profit.limit_price == 79.0
     assert trading.submitted.stop_loss.stop_price == 73.0
+
+
+def test_fractional_quantity_rejected_before_broker_calls():
+    with pytest.raises(RuntimeError, match="whole-share"):
+        submit_paper_bracket(
+            trading=SimpleNamespace(_goldbot_paper_verified=True), settings=settings(),
+            plan=plan(), signal_bar_time="2026-01-01T10:00:00Z",
+            capital_usd=100, risk_budget_usd=1,
+        )
