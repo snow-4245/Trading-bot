@@ -14,3 +14,10 @@ def test_skip_invalid_stop():
 
 def test_skip_if_below_minimum_order():
     assert size_long_position(capital_usd=100, risk_fraction=0.01, entry=1000, stop=900) is None
+
+
+def test_quantity_rounds_down_and_does_not_exceed_risk():
+    plan = size_long_position(capital_usd=127.63, risk_fraction=0.01, entry=75.13, stop=73.47)
+    assert plan is not None
+    assert plan.risk_usd <= 127.63 * 0.01
+    assert plan.quantity == round(plan.quantity, 6)
