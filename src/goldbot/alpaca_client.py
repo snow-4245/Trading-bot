@@ -17,6 +17,8 @@ def clients(settings):
     if not settings.api_key or not settings.secret_key:
         raise RuntimeError("Set ALPACA_API_KEY and ALPACA_SECRET_KEY in your local environment")
     trading = TradingClient(settings.api_key, settings.secret_key, paper=True)
+    # The execution module requires this marker, set only on this paper=True client.
+    trading._goldbot_paper_verified = True
     data = StockHistoricalDataClient(settings.api_key, settings.secret_key)
     return trading, data
 
