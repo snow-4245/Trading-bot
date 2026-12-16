@@ -14,8 +14,9 @@ class PositionPlan:
 
 def size_long_position(*, capital_usd: float, risk_fraction: float,
                        entry: float, stop: float, reward_risk: float = 2.0,
-                       min_notional_usd: float = 1.0) -> PositionPlan | None:
-    """Size a fractional long position, rounding quantity down to 6 decimals.
+                       min_notional_usd: float = 1.0,
+                       whole_shares: bool = False) -> PositionPlan | None:
+    """Size a long position; optionally restrict quantity to whole shares.
 
     Fees, spread, slippage and gaps are excluded; planned stop risk is not a
     guaranteed maximum realised loss.
@@ -28,7 +29,8 @@ def size_long_position(*, capital_usd: float, risk_fraction: float,
     risk_budget = capital_usd * risk_fraction
     qty_by_risk = risk_budget / per_share_risk
     qty_by_capital = capital_usd / entry
-    qty = floor(min(qty_by_risk, qty_by_capital) * 1_000_000) / 1_000_000
+    raw_qty = min(qty_by_risk, qty_by_capital)
+    qty = float(floor(raw_qty)) if whole_shares else floor(raw_qty * 1_000_000) / 1_000_000
     notional = qty * entry
     if qty <= 0 or notional < min_notional_usd:
         return None
