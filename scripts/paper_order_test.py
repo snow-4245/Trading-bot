@@ -83,23 +83,26 @@ def main():
     print(f"Attached bracket: stop ${stop:.2f}; target ${target:.2f}.")
     order = trading.submit_order(order_data=request)
     print(f"Alpaca accepted the order request. Order ID: {order.id}")
-    print(f"Initial status: {order.status}")
+    status = getattr(order.status, "value", order.status)
+    print(f"Initial status: {status}")
 
     time.sleep(5)
     latest = trading.get_order_by_id(order.id)
-    print(f"Status after 5 seconds: {latest.status}")
+    status = str(getattr(latest.status, "value", latest.status)).lower()
+    print(f"Status after 5 seconds: {status}")
 
-    if str(latest.status).lower() in {"new", "accepted", "pending_new", "partially_filled"}:
+    if status in {"new", "accepted", "pending_new", "partially_filled"}:
         trading.cancel_order_by_id(order.id)
         print("Cancellation requested for any unfilled remainder.")
         time.sleep(2)
         latest = trading.get_order_by_id(order.id)
-        print(f"Final order status: {latest.status}")
+        status = str(getattr(latest.status, "value", latest.status)).lower()
+        print(f"Final order status: {status}")
 
-    if str(latest.status).lower() == "filled":
+    if status == "filled":
         print("The one-share paper test FILLED. A one-share virtual GLDM position may now be open.")
         print("Check the Alpaca PAPER dashboard before running the strategy bot.")
-    elif str(latest.status).lower() in {"canceled", "cancelled"}:
+    elif status in {"canceled", "cancelled"}:
         print("The order was accepted and then canceled without a full fill.")
     else:
         print("Check this order in the Alpaca PAPER dashboard before doing anything else.")
