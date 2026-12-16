@@ -34,6 +34,7 @@ def verify_asset(trading, symbol: str):
 
 
 def recent_bars(data, symbol: str, days: int = 30, feed: str = "iex"):
+    """Fetch 15-minute bars and exclude the still-forming current interval."""
     end = datetime.now(timezone.utc)
     request = StockBarsRequest(
         symbol_or_symbols=symbol,
@@ -47,4 +48,14 @@ def recent_bars(data, symbol: str, days: int = 30, feed: str = "iex"):
         raise RuntimeError(f"No recent bars returned for {symbol}; check data permissions/feed")
     if "symbol" in frame.index.names:
         frame = frame.xs(symbol, level="symbol")
-    return frame[["open", "high", "low", "close", "volume"]].dropna()
+    frame = frame[["open", "high", "low", "close", "volume"]].dropna().sort_index()
+
+    # Alpaca timestamps identify the start of each 15-minute candle. Do not
+    # let a partially formed candle generate an entry signal.
+    current_bar_start = end.replace(
+        minute=(end.minute // 15) * 15, second=0, microsecond=0
+    )
+    frame = frame.loc[frame.index < current_bar_start]
+    if frame.empty:
+        raise RuntimeError(f"No completed 15-minute bars returned for {symbol}")
+    return frame
