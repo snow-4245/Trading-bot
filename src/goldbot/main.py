@@ -11,7 +11,7 @@ from .risk import size_long_position
 from .execution import submit_paper_bracket
 
 
-SCAN_INTERVAL_SECONDS = 15 * 60
+SCAN_INTERVAL_SECONDS = 30
 CLOSED_MARKET_CHECK_SECONDS = 5 * 60
 ERROR_RETRY_SECONDS = 60
 
@@ -74,7 +74,7 @@ def main():
 
     print("GLDM paper bot started. Press Ctrl+C to stop.", flush=True)
     print(f"Execution enabled: {settings.execute_paper}; paper-only: {settings.paper_only}", flush=True)
-    print(f"Scan interval: {SCAN_INTERVAL_SECONDS // 60} minutes.", flush=True)
+    print(f"Scan interval: {SCAN_INTERVAL_SECONDS} seconds.", flush=True)
 
     try:
         while True:
@@ -93,7 +93,7 @@ def main():
                 now = datetime.now(timezone.utc).isoformat(timespec="seconds")
                 print(f"\n[{now}] Starting GLDM scan.", flush=True)
                 scan_once(settings, trading, data)
-                print(f"Next scan in {SCAN_INTERVAL_SECONDS // 60} minutes.", flush=True)
+                print(f"Next scan in {SCAN_INTERVAL_SECONDS} seconds.", flush=True)
                 time.sleep(SCAN_INTERVAL_SECONDS)
             except KeyboardInterrupt:
                 raise
