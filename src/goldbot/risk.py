@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+from math import floor
 
 
 @dataclass(frozen=True)
@@ -14,11 +15,10 @@ class PositionPlan:
 def size_long_position(*, capital_usd: float, risk_fraction: float,
                        entry: float, stop: float, reward_risk: float = 2.0,
                        min_notional_usd: float = 1.0) -> PositionPlan | None:
-    """Size a fractional long position, capped by capital and risk budget.
+    """Size a fractional long position, rounding quantity down to 6 decimals.
 
-    Returns None when price/stop geometry or minimum order size is unsuitable.
-    Fees, spread and slippage are not included yet, so this is a conservative
-    planning estimate rather than a guaranteed maximum realised loss.
+    Fees, spread, slippage and gaps are excluded; planned stop risk is not a
+    guaranteed maximum realised loss.
     """
     if capital_usd <= 0 or not 0 < risk_fraction <= 0.01:
         raise ValueError("Invalid capital or risk fraction")
@@ -28,13 +28,13 @@ def size_long_position(*, capital_usd: float, risk_fraction: float,
     risk_budget = capital_usd * risk_fraction
     qty_by_risk = risk_budget / per_share_risk
     qty_by_capital = capital_usd / entry
-    qty = min(qty_by_risk, qty_by_capital)
+    qty = floor(min(qty_by_risk, qty_by_capital) * 1_000_000) / 1_000_000
     notional = qty * entry
-    if notional < min_notional_usd:
+    if qty <= 0 or notional < min_notional_usd:
         return None
     actual_risk = qty * per_share_risk
     return PositionPlan(
-        quantity=round(qty, 6),
+        quantity=qty,
         notional_usd=round(notional, 2),
         risk_usd=round(actual_risk, 4),
         entry=entry,
