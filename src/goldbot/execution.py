@@ -15,7 +15,8 @@ def _price(value: float) -> float:
     return float(Decimal(str(value)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))
 
 
-def submit_paper_bracket(*, trading, settings, plan, signal_bar_time):
+def submit_paper_bracket(*, trading, settings, plan, signal_bar_time,
+                         capital_usd: float, risk_budget_usd: float):
     """Submit one market-entry DAY bracket, only through our paper=True client."""
     if not settings.paper_only or not settings.execute_paper:
         raise RuntimeError("Paper execution is disabled; set BOT_EXECUTE_PAPER=true to opt in")
@@ -25,6 +26,13 @@ def submit_paper_bracket(*, trading, settings, plan, signal_bar_time):
         raise RuntimeError("Refusing to submit outside the exact Alpaca paper endpoint")
     if not getattr(trading, "_goldbot_paper_verified", False):
         raise RuntimeError("Trading client was not created by the paper-only client factory")
+
+    if plan.quantity <= 0 or plan.notional_usd <= 0:
+        raise RuntimeError("Invalid position size")
+    if plan.notional_usd > capital_usd + 0.01:
+        raise RuntimeError("Order notional exceeds the configured capital budget")
+    if plan.risk_usd > risk_budget_usd + 0.0001:
+        raise RuntimeError("Planned stop risk exceeds the configured risk budget")
 
     account = trading.get_account()
     if (getattr(account, "trading_blocked", False)
@@ -44,8 +52,6 @@ def submit_paper_bracket(*, trading, settings, plan, signal_bar_time):
     if open_orders:
         raise RuntimeError(f"An open {settings.symbol} order already exists; refusing duplicate entry")
 
-    if plan.quantity <= 0 or plan.notional_usd <= 0:
-        raise RuntimeError("Invalid position size")
     stop = _price(plan.stop)
     target = _price(plan.target)
     if not (0 < stop < plan.entry < target):
