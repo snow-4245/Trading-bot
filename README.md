@@ -4,7 +4,7 @@ A Python GLDM strategy scanner with an opt-in, Alpaca paper-only bracket-order e
 
 ## Configuration
 - Instrument is locked to `GLDM` (SPDR Gold MiniShares Trust).
-- Strategy sizing budget: `£100`, converted to USD using the latest published ECB reference rate via Frankfurter.
+- Strategy sizing budget: `£1,000`, converted to USD using the latest published ECB reference rate via Frankfurter.
 - Planned risk cap: `1%` of converted USD budget per trade.
 - Long-only 15-minute bars; Fibonacci pullback + EMA/RSI filters; ATR stop estimate and 2R target.
 - Paper trading only. The trading client is constructed with `paper=True` and the configured endpoint must be exactly `https://paper-api.alpaca.markets`.
