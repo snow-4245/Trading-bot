@@ -53,6 +53,8 @@ def main():
         settings=settings,
         plan=plan,
         signal_bar_time=bars.index[-1],
+        capital_usd=capital_usd,
+        risk_budget_usd=risk_budget_usd,
     )
     print(f"PAPER BRACKET SUBMITTED: order_id={order.id} status={order.status} client_order_id={order.client_order_id}")
     print("Paper submission accepted; check Alpaca for fill status and both attached exit legs.")
