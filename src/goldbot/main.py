@@ -11,7 +11,7 @@ from .risk import size_long_position
 from .execution import submit_paper_bracket
 
 
-SCAN_INTERVAL_SECONDS = 30
+SCAN_INTERVAL_SECONDS = 15 * 60
 CLOSED_MARKET_CHECK_SECONDS = 5 * 60
 ERROR_RETRY_SECONDS = 60
 
