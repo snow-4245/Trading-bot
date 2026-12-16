@@ -8,6 +8,7 @@ A Python GLDM strategy scanner with an opt-in, Alpaca paper-only bracket-order e
 - Planned risk cap: `1%` of converted USD budget per trade.
 - Long-only 15-minute bars; Fibonacci pullback + EMA/RSI filters; ATR stop estimate and 2R target.
 - Paper trading only. The trading client is constructed with `paper=True` and the configured endpoint must be exactly `https://paper-api.alpaca.markets`.
+- Bracket execution is restricted to whole-share quantities; fractional bracket quantities are deliberately rejected.
 
 ## Setup
 ```bash
