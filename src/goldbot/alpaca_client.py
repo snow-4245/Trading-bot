@@ -1,0 +1,44 @@
+from alpaca.data.historical import StockHistoricalDataClient
+from alpaca.data.requests import StockBarsRequest
+from alpaca.data.timeframe import TimeFrame
+from alpaca.trading.client import TradingClient
+from alpaca.trading.requests import GetAssetsRequest
+from alpaca.trading.enums import AssetClass, AssetStatus
+from datetime import datetime, timedelta, timezone
+
+
+def clients(settings):
+    if not settings.paper_only or "paper-api.alpaca.markets" not in settings.base_url:
+        raise RuntimeError("Paper-only safety check failed")
+    if not settings.api_key or not settings.secret_key:
+        raise RuntimeError("Set ALPACA_API_KEY and ALPACA_SECRET_KEY in your local environment")
+    trading = TradingClient(settings.api_key, settings.secret_key, paper=True)
+    data = StockHistoricalDataClient(settings.api_key, settings.secret_key)
+    return trading, data
+
+
+def verify_asset(trading, symbol: str):
+    assets = trading.get_all_assets(GetAssetsRequest(
+        status=AssetStatus.ACTIVE, asset_class=AssetClass.US_EQUITY
+    ))
+    asset = next((a for a in assets if a.symbol == symbol), None)
+    if asset is None or not asset.tradable:
+        raise RuntimeError(f"{symbol} is not currently active and tradable on this Alpaca account")
+    return asset
+
+
+def recent_bars(data, symbol: str, days: int = 30):
+    end = datetime.now(timezone.utc)
+    request = StockBarsRequest(
+        symbol_or_symbols=symbol,
+        timeframe=TimeFrame.Minute * 15,
+        start=end - timedelta(days=days),
+        end=end,
+        feed="iex",
+    )
+    frame = data.get_stock_bars(request).df
+    if frame.empty:
+        raise RuntimeError(f"No recent bars returned for {symbol}; check data permissions/feed")
+    if "symbol" in frame.index.names:
+        frame = frame.xs(symbol, level="symbol")
+    return frame[["open", "high", "low", "close", "volume"]].dropna()
