@@ -1,13 +1,13 @@
-# GLDM Paper-Trading Research Bot
+# GLDM Paper-Trading Bot
 
-A Python research/scanning starter for GLDM using Alpaca's paper environment. **This repository does not submit orders.**
+A Python GLDM strategy scanner with an opt-in, Alpaca paper-only bracket-order execution path. This code cannot submit live orders.
 
 ## Configuration
-- Instrument: `GLDM` (SPDR Gold MiniShares Trust)
-- Strategy capital: `£100`, converted to USD using the latest published ECB reference rate via Frankfurter
-- Planned risk cap: `1%` of converted USD budget
-- Long-only 15-minute bars; Fibonacci pullback + EMA/RSI filters; ATR stop estimate and 2R target
-- Paper-only Alpaca endpoint; fractional sizing is skipped if GLDM is not fractionable on the account
+- Instrument is locked to `GLDM` (SPDR Gold MiniShares Trust).
+- Strategy sizing budget: `£100`, converted to USD using the latest published ECB reference rate via Frankfurter.
+- Planned risk cap: `1%` of converted USD budget per trade.
+- Long-only 15-minute bars; Fibonacci pullback + EMA/RSI filters; ATR stop estimate and 2R target.
+- Paper trading only. The trading client is constructed with `paper=True` and the configured endpoint must be exactly `https://paper-api.alpaca.markets`.
 
 ## Setup
 ```bash
@@ -18,16 +18,31 @@ cp .env.example .env
 ```
 Add paper API credentials to `.env` locally. Never commit `.env` or paste credentials into chat.
 
-## Run
+## Run safely (scan only)
+Keep `BOT_EXECUTE_PAPER=false` (the default):
 ```bash
 PYTHONPATH=src python -m goldbot.main
 ```
-The scanner converts the £100 budget, validates GLDM eligibility, fetches 15-minute bars and prints a hypothetical plan. It never submits an order.
+The bot prints a hypothetical plan and does not submit an order.
+
+## Opt in to paper execution
+After reviewing the code and testing with paper credentials, set this in your local `.env`:
+```dotenv
+BOT_PAPER_ONLY=true
+BOT_EXECUTE_PAPER=true
+```
+Then run the same command. When a qualifying signal exists, the bot checks that the account is not blocked, the US market is open, and there is no existing GLDM position or open GLDM order. It then submits one DAY market-entry bracket order with attached take-profit limit and stop-loss stop legs. If any guard fails, it submits nothing. A deterministic client order ID helps Alpaca reject duplicate submissions for the same signal bar.
+
+The bot does not run continuously by itself: each invocation performs one scan and at most one submission. Run it manually until you have independently validated the behaviour; do not schedule unattended execution yet.
 
 ## Tests
 ```bash
 PYTHONPATH=src pytest -q
 ```
 
-## Caveats and safety
-The FX conversion uses a daily reference rate, not a live executable quote; broker conversion spreads and fees may differ. The scanner fails closed if the rate cannot be retrieved. This is an unvalidated strategy hypothesis, not evidence of profitability. Add realistic-cost backtests, out-of-sample and walk-forward validation before considering order routing. Planned stop risk is not guaranteed: gaps, slippage and execution failures can increase losses. The £100 is a strategy sizing cap, not a deposit or change to the Alpaca paper balance.
+## Important limitations
+- This is still an unvalidated strategy hypothesis. No profitability is established; backtest with realistic spread, slippage, fees and out-of-sample data before relying on it.
+- The 1% limit is planned stop risk based on the reference entry, not a guaranteed maximum realised loss. A market entry can fill above the reference price; gaps, slippage, stop execution and broker failures can increase losses.
+- The strategy budget is a sizing cap, not a deposit or a change to the Alpaca paper account balance.
+- The FX rate is a daily reference rate, not an executable conversion quote.
+- Check the Alpaca paper order and confirm the parent and both exit legs are accepted and active. A successful API response is not a guarantee of a fill.
