@@ -29,6 +29,8 @@ def submit_paper_bracket(*, trading, settings, plan, signal_bar_time,
 
     if plan.quantity <= 0 or plan.notional_usd <= 0:
         raise RuntimeError("Invalid position size")
+    if abs(plan.quantity - round(plan.quantity)) > 1e-9:
+        raise RuntimeError("Bracket execution is restricted to whole-share quantities")
     if plan.notional_usd > capital_usd + 0.01:
         raise RuntimeError("Order notional exceeds the configured capital budget")
     if plan.risk_usd > risk_budget_usd + 0.0001:
