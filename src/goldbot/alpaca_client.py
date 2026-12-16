@@ -1,14 +1,18 @@
+from datetime import datetime, timedelta, timezone
+from urllib.parse import urlparse
+
 from alpaca.data.historical import StockHistoricalDataClient
 from alpaca.data.requests import StockBarsRequest
 from alpaca.data.timeframe import TimeFrame, TimeFrameUnit
 from alpaca.trading.client import TradingClient
 from alpaca.trading.requests import GetAssetsRequest
 from alpaca.trading.enums import AssetClass, AssetStatus
-from datetime import datetime, timedelta, timezone
 
 
 def clients(settings):
-    if not settings.paper_only or "paper-api.alpaca.markets" not in settings.base_url:
+    parsed = urlparse(settings.base_url)
+    if (not settings.paper_only or parsed.scheme != "https"
+            or parsed.hostname != "paper-api.alpaca.markets"):
         raise RuntimeError("Paper-only safety check failed")
     if not settings.api_key or not settings.secret_key:
         raise RuntimeError("Set ALPACA_API_KEY and ALPACA_SECRET_KEY in your local environment")
