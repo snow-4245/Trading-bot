@@ -3,7 +3,7 @@ import os
 
 @dataclass(frozen=True)
 class Settings:
-    symbol: str = 'GLD'
+    symbol: str = 'GLDM'
     capital_gbp: float = 100.0
     risk_fraction: float = 0.01
     paper_only: bool = True
@@ -15,7 +15,7 @@ class Settings:
     @classmethod
     def from_env(cls) -> 'Settings':
         settings = cls(
-            symbol=os.getenv('BOT_SYMBOL', 'GLD').upper(),
+            symbol=os.getenv('BOT_SYMBOL', 'GLDM').upper(),
             capital_gbp=float(os.getenv('BOT_CAPITAL_GBP', '100')),
             risk_fraction=float(os.getenv('BOT_RISK_FRACTION', '0.01')),
             paper_only=os.getenv('BOT_PAPER_ONLY', 'true').lower() == 'true',
