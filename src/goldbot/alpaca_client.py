@@ -1,6 +1,6 @@
 from alpaca.data.historical import StockHistoricalDataClient
 from alpaca.data.requests import StockBarsRequest
-from alpaca.data.timeframe import TimeFrame
+from alpaca.data.timeframe import TimeFrame, TimeFrameUnit
 from alpaca.trading.client import TradingClient
 from alpaca.trading.requests import GetAssetsRequest
 from alpaca.trading.enums import AssetClass, AssetStatus
@@ -27,14 +27,14 @@ def verify_asset(trading, symbol: str):
     return asset
 
 
-def recent_bars(data, symbol: str, days: int = 30):
+def recent_bars(data, symbol: str, days: int = 30, feed: str = "iex"):
     end = datetime.now(timezone.utc)
     request = StockBarsRequest(
         symbol_or_symbols=symbol,
-        timeframe=TimeFrame.Minute * 15,
+        timeframe=TimeFrame(15, TimeFrameUnit.Minute),
         start=end - timedelta(days=days),
         end=end,
-        feed="iex",
+        feed=feed,
     )
     frame = data.get_stock_bars(request).df
     if frame.empty:
