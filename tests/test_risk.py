@@ -1,0 +1,16 @@
+from goldbot.risk import size_long_position
+
+
+def test_risk_is_capped_at_one_percent():
+    plan = size_long_position(capital_usd=100, risk_fraction=0.01, entry=200, stop=198)
+    assert plan is not None
+    assert plan.risk_usd <= 1.0
+    assert plan.notional_usd <= 100
+
+
+def test_skip_invalid_stop():
+    assert size_long_position(capital_usd=100, risk_fraction=0.01, entry=200, stop=201) is None
+
+
+def test_skip_if_below_minimum_order():
+    assert size_long_position(capital_usd=100, risk_fraction=0.01, entry=1000, stop=900) is None
