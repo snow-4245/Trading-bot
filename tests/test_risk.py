@@ -21,3 +21,12 @@ def test_quantity_rounds_down_and_does_not_exceed_risk():
     assert plan is not None
     assert plan.risk_usd <= 127.63 * 0.01
     assert plan.quantity == round(plan.quantity, 6)
+
+
+def test_whole_share_mode_rounds_down_and_respects_risk():
+    plan = size_long_position(capital_usd=1276, risk_fraction=0.01,
+                              entry=75.13, stop=73.47, whole_shares=True)
+    assert plan is not None
+    assert plan.quantity == int(plan.quantity)
+    assert plan.risk_usd <= 12.76
+    assert plan.notional_usd <= 1276
