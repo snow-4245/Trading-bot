@@ -26,7 +26,7 @@ def main():
         print('Setup found, but position is below minimum or fails risk sizing. Skipping.')
         return
     if plan.quantity < 1 and not asset.fractionable:
-        print('GLD is not fractionable on this account; fractional quantity required. Skipping.')
+        print(f'{settings.symbol} is not fractionable on this account; fractional quantity required. Skipping.')
         return
     print(f'PAPER SCAN ONLY — {signal.reason}')
     print(f'Entry: ${plan.entry:.2f} | stop: ${plan.stop:.2f} | target: ${plan.target:.2f}')
