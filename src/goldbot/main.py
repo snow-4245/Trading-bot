@@ -32,12 +32,13 @@ def main():
         risk_fraction=settings.risk_fraction,
         entry=signal.entry,
         stop=signal.stop,
+        whole_shares=True,
     )
     if plan is None:
         print("Setup found, but position is below minimum or fails risk sizing. Skipping.")
         return
-    if not asset.fractionable and abs(plan.quantity - round(plan.quantity)) > 1e-9:
-        print(f"{settings.symbol} is not fractionable on this account; whole-share sizing is required. Skipping.")
+    if abs(plan.quantity - round(plan.quantity)) > 1e-9:
+        print("Paper bracket execution is restricted to whole shares; no order submitted.")
         return
 
     print(f"Signal: {signal.reason}")
