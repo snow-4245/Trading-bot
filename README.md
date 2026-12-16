@@ -1,13 +1,13 @@
-# GLD Paper-Trading Research Bot
+# GLDM Paper-Trading Research Bot
 
-A Python research/scanning starter for GLD using Alpaca's paper environment. **This repository does not submit orders.**
+A Python research/scanning starter for GLDM using Alpaca's paper environment. **This repository does not submit orders.**
 
 ## Configuration
-- Instrument: `GLD`
+- Instrument: `GLDM` (SPDR Gold MiniShares Trust)
 - Strategy capital: `£100`, converted to USD using the latest published ECB reference rate via Frankfurter
 - Planned risk cap: `1%` of converted USD budget
 - Long-only 15-minute bars; Fibonacci pullback + EMA/RSI filters; ATR stop estimate and 2R target
-- Paper-only Alpaca endpoint; fractional sizing is skipped if GLD is not fractionable on the account
+- Paper-only Alpaca endpoint; fractional sizing is skipped if GLDM is not fractionable on the account
 
 ## Setup
 ```bash
@@ -22,7 +22,7 @@ Add paper API credentials to `.env` locally. Never commit `.env` or paste creden
 ```bash
 PYTHONPATH=src python -m goldbot.main
 ```
-The scanner converts the £100 budget, validates GLD eligibility, fetches 15-minute bars and prints a hypothetical plan. It never submits an order.
+The scanner converts the £100 budget, validates GLDM eligibility, fetches 15-minute bars and prints a hypothetical plan. It never submits an order.
 
 ## Tests
 ```bash
