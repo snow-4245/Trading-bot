@@ -102,6 +102,7 @@ def test_valid_plan_submits_bracket_to_verified_paper_client():
     assert result.id == "paper-order-id"
     assert trading.submitted.symbol == "GLDM"
     assert trading.submitted.qty == 1
+    assert trading.submitted.limit_price == 75.0
     assert trading.submitted.order_class.value == "bracket"
     assert trading.submitted.take_profit.limit_price == 79.0
     assert trading.submitted.stop_loss.stop_price == 73.0
