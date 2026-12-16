@@ -5,7 +5,7 @@ from decimal import Decimal, ROUND_HALF_UP
 from alpaca.trading.enums import OrderClass, OrderSide, QueryOrderStatus, TimeInForce
 from alpaca.trading.requests import (
     GetOrdersRequest,
-    MarketOrderRequest,
+    LimitOrderRequest,
     StopLossRequest,
     TakeProfitRequest,
 )
@@ -17,7 +17,7 @@ def _price(value: float) -> float:
 
 def submit_paper_bracket(*, trading, settings, plan, signal_bar_time,
                          capital_usd: float, risk_budget_usd: float):
-    """Submit one market-entry DAY bracket, only through our paper=True client."""
+    """Submit one limit-entry DAY bracket, only through our paper=True client."""
     if not settings.paper_only or not settings.execute_paper:
         raise RuntimeError("Paper execution is disabled; set BOT_EXECUTE_PAPER=true to opt in")
     if settings.symbol != "GLDM":
@@ -61,9 +61,10 @@ def submit_paper_bracket(*, trading, settings, plan, signal_bar_time,
 
     stamp = signal_bar_time.isoformat() if hasattr(signal_bar_time, "isoformat") else str(signal_bar_time)
     digest = sha256(f"{settings.symbol}|{stamp}".encode("utf-8")).hexdigest()[:24]
-    request = MarketOrderRequest(
+    request = LimitOrderRequest(
         symbol=settings.symbol,
         qty=plan.quantity,
+        limit_price=_price(plan.entry),
         side=OrderSide.BUY,
         time_in_force=TimeInForce.DAY,
         order_class=OrderClass.BRACKET,
